@@ -66,10 +66,22 @@ const OFFICE_IP = '10.0.0.2';
 const BED_IP = '10.0.0.3';
 const KITCHEN_IP = '10.0.0.4';
 
-const ARC = { id: 'RINCON_ARC', name: 'Arc', capabilities: [], websocketUrl: `wss://${PRIMARY}:1443/websocket/api` };
-const OFFICE = { id: 'RINCON_OFFICE', name: 'Office', capabilities: [], websocketUrl: `wss://${OFFICE_IP}:1443/websocket/api` };
-const BED = { id: 'RINCON_BED', name: 'Bedroom', capabilities: [], websocketUrl: `wss://${BED_IP}:1443/websocket/api` };
-const KITCHEN = { id: 'RINCON_KITCHEN', name: 'Kitchen', capabilities: [], websocketUrl: `wss://${KITCHEN_IP}:1443/websocket/api` };
+const ARC = {
+  id: 'RINCON_ARC', name: 'Arc', capabilities: ['HT_PLAYBACK'],
+  websocketUrl: `wss://${PRIMARY}:1443/websocket/api`,
+};
+const OFFICE = {
+  id: 'RINCON_OFFICE', name: 'Office', capabilities: ['HT_PLAYBACK'],
+  websocketUrl: `wss://${OFFICE_IP}:1443/websocket/api`,
+};
+const BED = {
+  id: 'RINCON_BED', name: 'Bedroom', capabilities: ['HT_PLAYBACK'],
+  websocketUrl: `wss://${BED_IP}:1443/websocket/api`,
+};
+const KITCHEN = {
+  id: 'RINCON_KITCHEN', name: 'Kitchen', capabilities: ['HT_PLAYBACK'],
+  websocketUrl: `wss://${KITCHEN_IP}:1443/websocket/api`,
+};
 
 const solo = {
   groups: [
@@ -432,6 +444,23 @@ describe('diagnostic subscriptions', () => {
     } finally {
       unansweredSubscribes.delete(OFFICE_IP);
     }
+  });
+
+  it('declares the home theater diagnostic only for a home theater player', async () => {
+    await connectedHousehold({
+      ...solo,
+      players: [
+        { ...ARC, capabilities: ['PLAYBACK', 'HT_PLAYBACK'] },
+        { ...OFFICE, capabilities: ['PLAYBACK'] },
+        { ...BED, capabilities: ['PLAYBACK'] },
+      ],
+    } as GroupsResponse);
+
+    const counts = (host: string) =>
+      ['groupVolume:1', 'playback:1', 'homeTheater:1'].map((namespace) => sentVia(host, namespace, 'subscribe').length);
+    expect(counts(PRIMARY)).toEqual([1, 1, 1]);
+    expect(counts(OFFICE_IP)).toEqual([1, 1, 0]);
+    expect(counts(BED_IP)).toEqual([1, 1, 0]);
   });
 
   it('keeps a diagnostic unsubscribed through disconnect() and connect()', async () => {
