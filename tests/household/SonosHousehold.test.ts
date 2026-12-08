@@ -749,14 +749,14 @@ describe('household setup lifecycle', () => {
     mockConn.send.mockImplementation((request: any) => {
       const [headers] = request;
       if (headers.command === 'getGroups') return Promise.resolve([{ householdId: 'HH_1', success: true }, mockTopology]);
-      if (headers.namespace === 'homeTheater:1') return Promise.reject(new Error('not a home theater'));
+      if (headers.namespace === 'homeTheater:1') return Promise.reject(new Error('refused'));
       return Promise.resolve([{ success: true }, {}]);
     });
 
     await household.connect();
 
     await vi.waitFor(() =>
-      expect(logger.warn).toHaveBeenCalledWith('Failed to subscribe Office to homeTheater events', expect.objectContaining({ message: 'not a home theater' })));
+      expect(logger.warn).toHaveBeenCalledWith('Failed to subscribe Office to homeTheater events', expect.objectContaining({ message: 'refused' })));
   });
 
   it('logs a reconnect setup that fails', async () => {
