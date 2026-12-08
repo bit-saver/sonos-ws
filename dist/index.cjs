@@ -2319,7 +2319,8 @@ var SonosHousehold = class extends TypedEventEmitter {
   }
   /**
    * Subscribes players to the events that say what an external controller did: group volume (a group set is
-   * otherwise indistinguishable from a player set), playback, and home theater (a TV input switch).
+   * otherwise indistinguishable from a player set), playback, and home theater (a TV input switch; only for a home
+   * theater player, since Sonos refuses it elsewhere).
    * Best effort and not awaited: a send to an offline speaker can wait out the whole request timeout, and diagnostics
    * must never stop or stall a household connecting. Each intent is recorded before its send, so an offline speaker's
    * are re-sent when its socket connects.
@@ -2331,9 +2332,11 @@ var SonosHousehold = class extends TypedEventEmitter {
       this.diagnosed.add(handle);
       const subscriptions = [
         ["groupVolume", () => handle.volume.group.subscribe()],
-        ["playback", () => handle.playback.subscribe()],
-        ["homeTheater", () => handle.homeTheater.subscribe()]
+        ["playback", () => handle.playback.subscribe()]
       ];
+      if (handle.capabilities.includes("HT_PLAYBACK")) {
+        subscriptions.push(["homeTheater", () => handle.homeTheater.subscribe()]);
+      }
       for (const [name, subscribe] of subscriptions) {
         void subscribe().catch(
           (err) => this.log.warn(`Failed to subscribe ${handle.name} to ${name} events`, err)

@@ -1360,7 +1360,8 @@ declare class SonosHousehold extends TypedEventEmitter<SonosHouseholdEvents> {
     private scheduleTopologyRefresh;
     /**
      * Subscribes players to the events that say what an external controller did: group volume (a group set is
-     * otherwise indistinguishable from a player set), playback, and home theater (a TV input switch).
+     * otherwise indistinguishable from a player set), playback, and home theater (a TV input switch; only for a home
+     * theater player, since Sonos refuses it elsewhere).
      * Best effort and not awaited: a send to an offline speaker can wait out the whole request timeout, and diagnostics
      * must never stop or stall a household connecting. Each intent is recorded before its send, so an offline speaker's
      * are re-sent when its socket connects.
