@@ -43,8 +43,8 @@ const mockTopology: GroupsResponse = {
   ] as Group[],
   players: [
     { id: 'RINCON_ARC', name: 'Arc', capabilities: ['PLAYBACK', 'HT_PLAYBACK'] },
-    { id: 'RINCON_OFFICE', name: 'Office', capabilities: ['PLAYBACK'] },
-    { id: 'RINCON_BED', name: 'Bedroom', capabilities: ['PLAYBACK'] },
+    { id: 'RINCON_OFFICE', name: 'Office', capabilities: ['PLAYBACK', 'HT_PLAYBACK'] },
+    { id: 'RINCON_BED', name: 'Bedroom', capabilities: ['PLAYBACK', 'HT_PLAYBACK'] },
   ] as Player[],
 };
 
